@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Редактировать: ' + ${audiobook.title}"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+</head>
+<body>
+<div class="container mt-4">
+    <h1 class="mb-4">
+        <i class="bi bi-pencil"></i> Редактировать аудиокнигу
+    </h1>
+
+    <!-- Навигация -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/audiobooks}">Аудиокниги</a></li>
+            <li class="breadcrumb-item">
+                <a th:href="@{/audiobooks/{id}(id=${audiobook.id})}"
+                   th:text="${audiobook.title}"></a>
+            </li>
+            <li class="breadcrumb-item active">Редактировать</li>
+        </ol>
+    </nav>
+
+    <!-- Форма -->
+    <div class="card">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">
+                <i class="bi bi-headphones"></i> Редактирование аудиокниги ID:
+                <span th:text="${audiobook.id}"></span>
+            </h5>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/audiobooks/edit/{id}(id=${audiobook.id})}"
+                  th:object="${audiobook}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <!-- Основная информация -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h6 class="border-bottom pb-2 mb-3">
+                            <i class="bi bi-info-circle"></i> Основная информация
+                        </h6>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="inventoryNumber" class="form-label">
+                            Инвентарный номер *
+                        </label>
+                        <input type="text" class="form-control" id="inventoryNumber"
+                               th:field="*{inventoryNumber}" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="title" class="form-label">Название *</label>
+                        <input type="text" class="form-control" id="title"
+                               th:field="*{title}" required>
+                    </div>
+                </div>
+
+                <!-- Автор и диктор -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h6 class="border-bottom pb-2 mb-3">
+                            <i class="bi bi-person"></i> Автор и диктор
+                        </h6>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="narrator" class="form-label">Диктор *</label>
+                        <input type="text" class="form-control" id="narrator"
+                               th:field="*{narrator}" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="year" class="form-label">Год выпуска</label>
+                        <input type="number" class="form-control" id="year"
+                               th:field="*{year}" min="1900" max="2030">
+                    </div>
+                </div>
+
+                <!-- Характеристики -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h6 class="border-bottom pb-2 mb-3">
+                            <i class="bi bi-gear"></i> Характеристики
+                        </h6>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="duration" class="form-label">Длительность (минут)</label>
+                        <input type="number" class="form-control" id="duration"
+                               th:field="*{duration}" min="1">
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="language" class="form-label">Язык</label>
+                        <select class="form-select" id="language" th:field="*{language}">
+                            <option value="">Выберите язык</option>
+                            <option value="Русский">Русский</option>
+                            <option value="Английский">Английский</option>
+                            <option value="Немецкий">Немецкий</option>
+                            <option value="Французский">Французский</option>
+                            <option value="Испанский">Испанский</option>
+                            <option value="Другой">Другой</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Описание -->
+                <div class="mb-4">
+                    <h6 class="border-bottom pb-2 mb-3">
+                        <i class="bi bi-card-text"></i> Описание
+                    </h6>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Описание аудиокниги</label>
+                        <textarea class="form-control" id="description"
+                                  th:field="*{description}" rows="4"></textarea>
+                    </div>
+                </div>
+
+                <!-- Кнопки -->
+                <div class="d-flex justify-content-between mt-4">
+                    <div>
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="bi bi-check-circle"></i> Сохранить изменения
+                        </button>
+                        <a th:href="@{/audiobooks/{id}(id=${audiobook.id})}"
+                           class="btn btn-outline-info me-2">
+                            <i class="bi bi-eye"></i> Просмотр
+                        </a>
+                        <a th:href="@{/audiobooks}" class="btn btn-outline-secondary">
+                            Отмена
+                        </a>
+                    </div>
+                    <a th:href="@{/audiobooks/delete/{id}(id=${audiobook.id})}"
+                       class="btn btn-outline-danger"
+                       onclick="return confirm('Удалить эту аудиокнигу?')">
+                        <i class="bi bi-trash"></i> Удалить
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

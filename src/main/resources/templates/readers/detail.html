@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Читатель: ' + ${reader.fullName}"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        .detail-section {
+            border-left: 4px solid #0d6efd;
+            padding-left: 1rem;
+            margin-bottom: 2rem;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #495057;
+            min-width: 160px;
+        }
+        .borrowed-item {
+            border-left: 3px solid #6f42c1;
+            padding-left: 1rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-4">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h1 class="mb-1">
+                <i class="bi bi-person-circle text-primary"></i>
+                <span th:text="${reader.fullName}"></span>
+            </h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/readers}">Читатели</a></li>
+                    <li class="breadcrumb-item active" th:text="${reader.id}"></li>
+                </ol>
+            </nav>
+        </div>
+        <span th:class="${reader.active} ?
+                       'badge bg-success fs-6' :
+                       'badge bg-danger fs-6'">
+            <i th:class="${reader.active} ? 'bi bi-check-circle' : 'bi bi-x-circle'"></i>
+            <span th:text="${reader.active} ? 'Активен' : 'Неактивен'"></span>
+        </span>
+    </div>
+
+    <!-- Сообщения -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Основная информация -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Основная информация</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-sm-3 info-label">ID:</div>
+                        <div class="col-sm-9">
+                            <span class="badge bg-secondary" th:text="${reader.id}"></span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 info-label">Читательский билет:</div>
+                        <div class="col-sm-9">
+                            <code class="bg-light p-2 rounded" th:text="${reader.libraryCardNumber}"></code>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 info-label">Телефон:</div>
+                        <div class="col-sm-9" th:text="${reader.phone} ?: 'Не указан'"></div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 info-label">Статус:</div>
+                        <div class="col-sm-9">
+                            <span th:class="${reader.active} ? 'badge bg-success' : 'badge bg-danger'"
+                                  th:text="${reader.active} ? 'Активный читатель' : 'Неактивный читатель'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Выданные материалы -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-book"></i> Выданные материалы</h5>
+                        <span class="badge bg-primary">
+                            <i class="bi bi-journal"></i>
+                            <span th:text="${#lists.size(reader.borrowedItems)}"></span>
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#lists.isEmpty(reader.borrowedItems)}" class="text-center py-4">
+                        <i class="bi bi-journal-x display-4 text-muted mb-3"></i>
+                        <h5 class="text-muted">Нет выданных материалов</h5>
+                        <p class="text-muted">Читатель еще не брал материалы из библиотеки</p>
+                        <a th:href="@{/readers/borrow/{id}(id=${reader.id})}"
+                           class="btn btn-success" th:if="${reader.active}">
+                            <i class="bi bi-book-plus"></i> Выдать материал
+                        </a>
+                    </div>
+
+                    <div th:each="item : ${reader.borrowedItems}" class="borrowed-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1" th:text="${item.title}"></h6>
+                                <p class="mb-1 text-muted small">
+                                    <span class="badge bg-info" th:text="${item.type}"></span>
+                                    <span class="ms-2">
+                                        <i class="bi bi-hash"></i>
+                                        <span th:text="${item.inventoryNumber}"></span>
+                                    </span>
+                                </p>
+                                <p class="mb-0 text-muted small">
+                                    <i class="bi bi-calendar"></i>
+                                    Год: <span th:text="${item.publicationYear} ?: 'Не указан'"></span> |
+                                    <i class="bi bi-building"></i>
+                                    Издатель: <span th:text="${item.publisher} ?: 'Не указан'"></span>
+                                </p>
+                            </div>
+                            <div>
+                                <form th:action="@{/readers/return/{readerId}/{itemId}(readerId=${reader.id}, itemId=${item.id})}"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-success"
+                                            onclick="return confirm('Подтвердить возврат материала?')">
+                                        <i class="bi bi-arrow-return-left"></i> Вернуть
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${not #lists.isEmpty(reader.borrowedItems)}" class="mt-3">
+                        <a th:href="@{/readers/borrow/{id}(id=${reader.id})}"
+                           class="btn btn-outline-primary" th:if="${reader.active}">
+                            <i class="bi bi-book-plus"></i> Выдать еще материал
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-md-4">
+            <!-- Действия -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Действия</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a th:href="@{/readers/edit/{id}(id=${reader.id})}"
+                           class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Редактировать
+                        </a>
+                        <a th:href="@{/readers/toggle-status/{id}(id=${reader.id})}"
+                           class="btn"
+                           th:class="${reader.active} ?
+                                    'btn-outline-danger' : 'btn-outline-success'"
+                           th:onclick="'return confirm(\'' +
+                                   (${reader.active} ? 'Деактивировать' : 'Активировать') +
+                                   ' читателя?\')'">
+                            <i th:class="${reader.active} ? 'bi bi-person-x' : 'bi bi-person-check'"></i>
+                            <span th:text="${reader.active} ? 'Деактивировать' : 'Активировать'"></span>
+                        </a>
+                        <a th:href="@{/readers/delete/{id}(id=${reader.id})}"
+                           class="btn btn-outline-danger"
+                           onclick="return confirm('Удалить этого читателя?')">
+                            <i class="bi bi-trash"></i> Удалить
+                        </a>
+                        <a th:href="@{/readers}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> К списку
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистика -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Статистика</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="display-4 fw-bold text-primary"
+                             th:text="${#lists.size(reader.borrowedItems)}"></div>
+                        <div class="text-muted">Материалов на руках</div>
+                    </div>
+
+                    <div class="progress mb-3" style="height: 20px;">
+                        <div class="progress-bar bg-success"
+                             role="progressbar"
+                             style="width: 100%;"
+                             th:if="${reader.active}">
+                            Активный читатель
+                        </div>
+                        <div class="progress-bar bg-danger"
+                             role="progressbar"
+                             style="width: 100%;"
+                             th:unless="${reader.active}">
+                            Неактивный читатель
+                        </div>
+                    </div>
+
+                    <div class="small text-muted">
+                        <div class="mb-2">
+                            <i class="bi bi-person-check"></i> Статус:
+                            <span th:text="${reader.active} ? 'Может брать материалы' : 'Не может брать материалы'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    setTimeout(function() {
+        var alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            var bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+</script>
+</body>
+</html>

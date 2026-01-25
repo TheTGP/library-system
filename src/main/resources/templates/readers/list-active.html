@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Активные читатели</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+</head>
+<body>
+<div class="container mt-4">
+    <h1 class="mb-4">
+        <i class="bi bi-check-circle text-success"></i> Активные читатели
+    </h1>
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/readers}">Читатели</a></li>
+            <li class="breadcrumb-item active">Активные</li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-people"></i> Список активных читателей
+                </h5>
+                <span class="badge bg-light text-dark">
+                    <i class="bi bi-person-check"></i>
+                    <span th:text="${#lists.size(readers)}"></span> читателей
+                </span>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Содержимое аналогично list.html, но только для активных читателей -->
+            <div th:replace="readers/list :: content"></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

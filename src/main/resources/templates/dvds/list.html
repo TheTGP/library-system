@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Список DVD</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-4">
+    <h1 class="mb-4">📀 Список DVD</h1>
+
+    <!-- Уведомления -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="mb-3">
+        <a href="/dvds/create" class="btn btn-primary">+ Добавить DVD</a>
+        <a href="/" class="btn btn-secondary ms-2">← На главную</a>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(dvds)}">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Инв. номер</th>
+                    <th>Название</th>
+                    <th>Режиссёр</th>
+                    <th>Жанр</th>
+                    <th>Продолжительность</th>
+                    <th>Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="dvd : ${dvds}">
+                    <td th:text="${dvd.id}"></td>
+                    <td th:text="${dvd.inventoryNumber}"></td>
+                    <td>
+                        <a th:href="@{'/dvds/' + ${dvd.id}}" th:text="${dvd.title}"></a>
+                    </td>
+                    <td th:text="${dvd.director}"></td>
+                    <td th:text="${dvd.genre}"></td>
+                    <td th:text="${dvd.duration} + ' мин.'"></td>
+                    <td>
+                        <a th:href="@{'/dvds/edit/' + ${dvd.id}}" class="btn btn-sm btn-warning">✏️</a>
+                        <a th:href="@{'/dvds/delete/' + ${dvd.id}}"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Удалить DVD?')">🗑️</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(dvds)}" class="alert alert-info">
+        <h4 class="alert-heading">Нет DVD в базе</h4>
+        <p>Начните с добавления первого DVD.</p>
+        <hr>
+        <a href="/dvds/create" class="btn btn-primary">Добавить первый DVD</a>
+    </div>
+</div>
+
+<!-- Простой JavaScript для Bootstrap -->
+<script>
+    // Простой скрипт для закрытия алертов
+    document.addEventListener('DOMContentLoaded', function() {
+        var alertButtons = document.querySelectorAll('.btn-close');
+        alertButtons.forEach(function(button) {
+            button.addEventListener('click', function() {
+                this.closest('.alert').style.display = 'none';
+            });
+        });
+    });
+</script>
+</body>
+</html>
